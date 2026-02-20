@@ -1,0 +1,94 @@
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+.navbar {
+    background-color: var(--card-bg);
+    padding: 1rem 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.nav-brand { font-weight: bold; font-size: 1.2rem; color: var(--primary); }
+.nav-links a { margin-right: 1.5rem; text-decoration: none; color: var(--text-light); }
+.nav-links a.active { color: var(--primary); font-weight: bold; }
+
+/* Login Container */
+.login-container {
+    max-width: 400px;
+    margin: 100px auto;
+    background: var(--card-bg);
+    padding: 2.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    text-align: center;
+}
+.g-btn-wrapper { margin-top: 2rem; display: flex; justify-content: center; }
+
+/* Main Forms & Cards */
+.main-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.form-group input, .form-group select {
+    width: 100%; padding: 0.75rem; border: 1px solid var(--border);
+    border-radius: 4px; box-sizing: border-box;
+}
+.form-group small { color: var(--text-light); font-size: 0.85rem; }
+
+/* Buttons */
+button { cursor: pointer; border: none; border-radius: 4px; padding: 0.75rem 1.5rem; font-weight: bold; }
+.btn-submit { background-color: var(--primary); color: white; width: 100%; font-size: 1rem; }
+.btn-submit:hover { background-color: var(--primary-hover); }
+.btn-submit:disabled { background-color: var(--text-light); cursor: not-allowed; }
+.btn-logout { background-color: transparent; color: var(--text-light); border: 1px solid var(--border); padding: 0.5rem 1rem;}
+.btn-approve { background-color: var(--success); color: white; }
+.btn-reject { background-color: var(--danger); color: white; }
+.btn-link { text-decoration: none; color: var(--primary); font-weight: 500; }
+
+/* Tables & Cards for History/Approval */
+.table-responsive { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; margin-top: 1rem; text-align: left; }
+.history-table th, .history-table td { padding: 1rem; border-bottom: 1px solid var(--border); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+.approval-card { border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; }
+.action-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+/* Status Utilities */
+.status-msg { margin-top: 1rem; text-align: center; font-weight: 500; }
+.success { color: var(--success); }
+.error { color: var(--danger); }
+.badge { padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+.badge-selesai, .badge-approved { background-color: #d1fae5; color: #065f46; }
+.badge-pending { background-color: #fef3c7; color: #92400e; }
+.badge-rejected { background-color: #fee2e2; color: #991b1b; }
+
+@media (max-width: 600px) {
+    .nav-links a { display: none; } /* Simplified mobile nav */
+    .nav-links a.active { display: inline-block; }
+}

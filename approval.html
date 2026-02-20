@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals - Morata Proposal System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Morata Proposal Generator</div>
+        <div class="nav-links">
+            <a href="app.html">Generate</a>
+            <a href="history.html">History</a>
+            <a href="approval.html" class="active">Approvals</a>
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <h2>Menunggu Persetujuan (Aset Internal)</h2>
+        <div id="approval-list" class="card-grid">
+            <p>Loading data...</p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // JS logic requirement
+        async function loadPendingApprovals() {
+            const user = requireAuth();
+            if (!user || !user.isAdmin) {
+                document.body.innerHTML = '<div class="main-container"><h2>Akses Ditolak. Hanya untuk Admin.</h2></div>';
+                return;
+            }
+
+            try {
+                const res = await fetch(CONFIG.N8N_WEBHOOK_GET_PENDING, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ admin_email: user.email }),
+                });
+                const data = await res.json();
+                renderApprovalCards(data.pending || []);
+            } catch (err) {
+                document.getElementById('approval-list').innerHTML = '<p>Error memuat data pending.</p>';
+            }
+        }
+
+        function renderApprovalCards(items) {
+            const container = document.getElementById('approval-list');
+            if (items.length === 0) {
+                container.innerHTML = '<p>Tidak ada request pending saat ini.</p>';
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="approval-card">
+                    <h3>${item.nama_aset}</h3>
+                    <p><strong>Requester:</strong> ${item.staff_name}</p>
+                    <p><strong>Lokasi:</strong> ${item.lokasi}</p>
+                    <p><strong>Tanggal:</strong> ${new Date(item.timestamp).toLocaleDateString()}</p>
+                    <div class="action-buttons">
+                        <button class="btn-approve" onclick="approve('${item.request_id}')">Approve</button>
+                        <button class="btn-reject" onclick="reject('${item.request_id}')">Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function approve(requestId) {
+            const catatan = prompt('Catatan approval (opsional):') || '';
+            const user = getUser();
+            document.body.style.cursor = 'wait';
+            await fetch(CONFIG.N8N_WEBHOOK_APPROVE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: requestId, admin_email: user.email, catatan })
+            });
+            document.body.style.cursor = 'default';
+            loadPendingApprovals();
+        }
+
+        async function reject(requestId) {
+            const alasan = prompt('Alasan penolakan:');
+            if (!alasan) return;
+            const user = getUser();
+            document.body.style.cursor = 'wait';
+            await fetch(CONFIG.N8N_WEBHOOK_REJECT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ request_id: requestId, admin_email: user.email, alasan })
+            });
+            document.body.style.cursor = 'default';
+            loadPendingApprovals();
+        }
+
+        window.onload = loadPendingApprovals;
+    </script>
+</body>
+</html>

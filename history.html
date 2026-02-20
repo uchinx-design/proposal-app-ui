@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - Morata Proposal System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Morata Proposal Generator</div>
+        <div class="nav-links">
+            <a href="app.html">Generate</a>
+            <a href="history.html" class="active">History</a>
+            <a href="approval.html" id="nav-approval" style="display: none;">Approvals</a>
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <h2>Riwayat Proposal</h2>
+        <div class="table-responsive">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Nama Requester</th>
+                        <th>Aset</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="history-tbody">
+                    <tr><td colspan="5">Memuat riwayat...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = requireAuth();
+            if (user && user.isAdmin) {
+                document.getElementById('nav-approval').style.display = 'inline-block';
+            }
+
+            try {
+                // Fetch logic
+                const res = await fetch(CONFIG.N8N_WEBHOOK_HISTORY, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_email: user.email, is_admin: user.isAdmin })
+                });
+                const data = await res.json();
+                const tbody = document.getElementById('history-tbody');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">Belum ada proposal yang di-generate.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.map(row => `
+                    <tr>
+                        <td>${new Date(row.Timestamp).toLocaleString()}</td>
+                        <td>${row['Nama Requester']}</td>
+                        <td>${row['Nama Aset']} <br><small>(${row['Jenis Aset']})</small></td>
+                        <td><span class="badge badge-${row.Status.toLowerCase()}">${row.Status}</span></td>
+                        <td>${row.Status === 'Selesai' || row.Status === 'Approved' ? `<a href="${row['Link Proposal']}" target="_blank" class="btn-link">Buka Proposal</a>` : '-'}</td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                document.getElementById('history-tbody').innerHTML = '<tr><td colspan="5" class="error">Gagal memuat riwayat. Pastikan n8n aktif.</td></tr>';
+            }
+        });
+    </script>
+</body>
+</html>
